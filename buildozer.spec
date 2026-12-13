@@ -1,30 +1,29 @@
 [app]
-# (str) Title of your application
 title = Blaque Chat
-
-# (str) Package name
 package.name = blaquechat
-
-# (str) Package domain (needed for android/ios packaging)
 package.domain = org.blaque
-
-# (str) Source code where the main.py live
 source.dir = .
-
-# (list) Source files to include (let empty to include all the files)
 source.include_exts = py,png,jpg,kv,atlas
-
-# (list) Application requirements
-requirements = python3,kivy,requests,urllib3,chardet,idna,certifi,pyjnius,android
-
-# (str) Application versioning (method 1)
 version = 1.0
+requirements = python3,kivy==2.3.0,requests,urllib3,chardet,idna,certifi,pyjnius,android
+orientation = portrait
 
-# (list) Permissions
+# Android config
 android.permissions = INTERNET, READ_EXTERNAL_STORAGE, WRITE_EXTERNAL_STORAGE, ACCESS_NETWORK_STATE
-
-# (str) Android entry point, default is ok for Kivy-based app
+android.api = 33
+android.minapi = 21
+android.ndk = 25b
+android.ndk_api = 21
+android.accept_sdk_license = True
+android.archs = arm64-v8a, armeabi-v7a
 android.entrypoint = org.kivy.android.PythonActivity
-
-# (str) Android app theme, default is ok for Kivy-based app
 android.apptheme = "@android:style/Theme.NoTitleBar"
+
+# Build config
+p4a.branch = master
+p4a.local_recipes = 
+buildozer.spec.version = 1.0
+
+[buildozer]
+log_level = 2
+warn_on_root = 1
