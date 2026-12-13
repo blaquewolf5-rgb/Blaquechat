@@ -1,9 +1,7 @@
 import os
-# --- MUST BE AT THE VERY TOP ---
 os.environ['KIVY_WINDOW'] = 'sdl2'
 os.environ['KIVY_GL_BACKEND'] = 'sdl2'
 os.environ['KIVY_NO_ARGS'] = '1'
-# -------------------------------
 
 import threading
 import time
@@ -22,7 +20,6 @@ from kivy.graphics import Color, Rectangle
 from kivy.clock import Clock
 import requests
 
-# Android Permission Request
 try:
     from android.permissions import request_permissions, Permission
     request_permissions([Permission.READ_EXTERNAL_STORAGE, Permission.WRITE_EXTERNAL_STORAGE])
@@ -30,7 +27,6 @@ except Exception:
     pass
 
 FIREBASE_URL = "https://blaque-chart-default-rtdb.firebaseio.com/"
-
 
 class FileItem(ButtonBehavior, BoxLayout):
     def __init__(self, filepath, text, is_dir, img_source, callback, **kwargs):
@@ -53,9 +49,9 @@ class FileItem(ButtonBehavior, BoxLayout):
         else:
             if is_dir:
                 self._add_fallback_icon(icon_box, "FOLDER", (1, 0.8, 0.2, 1))
-            elif text.startswith("VIDEO") or "🎬" in text:
+            elif "VIDEO" in text:
                 self._add_fallback_icon(icon_box, "VIDEO", (0.8, 0.2, 0.8, 1))
-            elif text.startswith("MUSIC") or "🎵" in text:
+            elif "MUSIC" in text:
                 self._add_fallback_icon(icon_box, "MUSIC", (0.2, 0.8, 0.4, 1))
             else:
                 self._add_fallback_icon(icon_box, "FILE", (0.6, 0.6, 0.6, 1))
@@ -72,7 +68,6 @@ class FileItem(ButtonBehavior, BoxLayout):
             Color(*color)
             rect = Rectangle(pos=box.pos, size=box.size)
         box.bind(pos=lambda w, p: setattr(rect, 'pos', p), size=lambda w, s: setattr(rect, 'size', s))
-        
         lbl = Label(text=label_text, font_size='14sp', bold=True, color=(1, 1, 1, 1))
         box.add_widget(lbl)
         parent_box.add_widget(box)
@@ -106,8 +101,7 @@ class InternetChatApp(App):
 
         # CHAT LOG
         self.scroll = ScrollView(size_hint=(1, 0.55))
-        self.chat_log = Label(text="Enter IDs and tap Connect.\n", 
-                              size_hint_y=None, halign='left', valign='top', text_size=(380, None))
+        self.chat_log = Label(text="Enter IDs and tap Connect.\n", size_hint_y=None, halign='left', valign='top', text_size=(380, None))
         self.chat_log.bind(texture_size=self.chat_log.setter('size'))
         self.scroll.add_widget(self.chat_log)
         layout.add_widget(self.scroll)
@@ -119,7 +113,7 @@ class InternetChatApp(App):
         self.preview = KivyImage(size_hint=(1, 0.1))
         layout.add_widget(self.preview)
 
-        # INPUT - using plain text buttons (no emoji)
+        # INPUT
         input_layout = BoxLayout(size_hint=(1, 0.18), spacing=5)
         self.msg_input = TextInput(hint_text="Type a message...", multiline=False, size_hint=(0.55, 1))
         input_layout.add_widget(self.msg_input)
@@ -229,7 +223,6 @@ class InternetChatApp(App):
     def show_file_picker(self, instance):
         try:
             content = BoxLayout(orientation='vertical', spacing=5)
-            
             path_lbl = Label(text=self.current_path, size_hint_y=0.08, font_size='12sp')
             content.add_widget(path_lbl)
 
@@ -259,18 +252,14 @@ class InternetChatApp(App):
                 self.current_path = path
                 path_lbl.text = path
                 grid.clear_widgets()
-                
                 try:
                     if path != '/storage/emulated/0/':
                         parent = os.path.dirname(path.rstrip('/'))
-                        item = FileItem(filepath=parent, text="Parent", is_dir=True, img_source='', callback=item_pressed)
-                        grid.add_widget(item)
+                        grid.add_widget(FileItem(filepath=parent, text="Parent", is_dir=True, img_source='', callback=item_pressed))
                     
-                    files = sorted(os.listdir(path))
-                    for f in files:
+                    for f in sorted(os.listdir(path)):
                         full_path = os.path.join(path, f)
                         is_dir = os.path.isdir(full_path)
-                        
                         img_src = ''
                         if is_dir:
                             display_name = f
@@ -285,9 +274,7 @@ class InternetChatApp(App):
                                 display_name = "MUSIC: " + f
                             else:
                                 display_name = f
-
-                        item = FileItem(filepath=full_path, text=display_name, is_dir=is_dir, img_source=img_src, callback=item_pressed)
-                        grid.add_widget(item)
+                        grid.add_widget(FileItem(filepath=full_path, text=display_name, is_dir=is_dir, img_source=img_src, callback=item_pressed))
                 except Exception as e:
                     self.update_chat(f"Error reading dir: {e}")
 
@@ -299,7 +286,6 @@ class InternetChatApp(App):
                     filename = os.path.basename(item.filepath)
                     self.file_status.text = f"Ready: {filename}"
                     self.update_chat(f"Selected: {filename}")
-                    
                     ext = filename.lower().split('.')[-1]
                     if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp']:
                         self.preview.source = item.filepath
@@ -315,7 +301,6 @@ class InternetChatApp(App):
 
             load_dir(self.current_path)
             popup.open()
-            
         except Exception as e:
             self.update_chat(f"File picker error: {e}")
             print(f"File picker error: {e}")
